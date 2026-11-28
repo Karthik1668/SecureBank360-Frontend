@@ -12,6 +12,7 @@ import { dateTime, money } from '../utils/format'
 import { validateAccountNumber, validateAmount } from '../utils/validators'
 import ErrorAlert from '../components/ErrorAlert'
 import ConfirmDialog from '../components/ConfirmDialog'
+import PasswordField from '../components/PasswordField'
 
 export default function Transfer() {
   const navigate = useNavigate()
@@ -19,7 +20,6 @@ export default function Transfer() {
   const [pageLoading, setPageLoading] = useState(true)
   const [pageError, setPageError] = useState('')
 
-  // UPI PIN setup state
   const [showPinSetup, setShowPinSetup] = useState(false)
   const [loginPassword, setLoginPassword] = useState('')
   const [newPin, setNewPin] = useState('')
@@ -28,14 +28,12 @@ export default function Transfer() {
   const [pinError, setPinError] = useState('')
   const [pinSuccess, setPinSuccess] = useState('')
 
-  // Transfer form state
-  const [payMode, setPayMode] = useState('account') // 'account' | 'upi'
+  const [payMode, setPayMode] = useState('account')
   const [recipient, setRecipient] = useState('')
   const [amount, setAmount] = useState('')
   const [description, setDescription] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
 
-  // Confirm dialog + PIN verification
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [upiPin, setUpiPin] = useState('')
   const [upiPinError, setUpiPinError] = useState('')
@@ -194,25 +192,22 @@ export default function Transfer() {
           <CardContent sx={{ p: { xs: 3, sm: 3.5 } }}>
             <Box component="form" onSubmit={handleSavePin} noValidate>
               <Stack spacing={2.5}>
-                <TextField
+                <PasswordField
                   label="Current Login Password"
-                  type="password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   required
                 />
-                <TextField
+                <PasswordField
                   label="New 6-Digit UPI PIN"
-                  type="password"
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   inputProps={{ maxLength: 6, inputMode: 'numeric' }}
                   helperText="Numbers only (6 digits)"
                   required
                 />
-                <TextField
+                <PasswordField
                   label="Confirm 6-Digit UPI PIN"
-                  type="password"
                   value={confirmNewPin}
                   onChange={(e) => setConfirmNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   inputProps={{ maxLength: 6, inputMode: 'numeric' }}
@@ -323,7 +318,7 @@ export default function Transfer() {
             <Stack spacing={2.5}>
               <TextField
                 label="From Account (Your Account)"
-                value={`${account?.accountNumber} — Available: ${money(account?.balance)}`}
+                value={account?.accountNumber || ''}
                 InputProps={{ readOnly: true }}
                 sx={{ '& .MuiOutlinedInput-root': { bgcolor: '#F8FAFD' } }}
               />
@@ -392,9 +387,8 @@ export default function Transfer() {
             </Stack>
           )}
           <Divider />
-          <TextField
+          <PasswordField
             label="Enter 6-Digit UPI PIN"
-            type="password"
             value={upiPin}
             onChange={(e) => { setUpiPin(e.target.value.replace(/\D/g, '').slice(0, 6)); setUpiPinError('') }}
             error={Boolean(upiPinError)}

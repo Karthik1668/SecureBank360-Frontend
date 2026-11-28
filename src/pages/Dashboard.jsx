@@ -5,15 +5,15 @@ import {
   IconButton, Snackbar, Stack, Tooltip, Typography,
 } from '@mui/material'
 import {
-  AccountBalance, ArrowForward, ContentCopy, Notifications,
-  ReceiptLong, SwapHoriz, Visibility, VisibilityOff,
+  AccountBalance, AccountBalanceWallet, ArrowForward, ContentCopy,
+  Notifications, ReceiptLong, SwapHoriz,
 } from '@mui/icons-material'
 import { getMyAccount } from '../api/accounts'
 import { getStatement } from '../api/transactions'
 import { getMyLoans } from '../api/loans'
 import { getNotifications } from '../api/notifications'
 import { errorMessage } from '../api/axios'
-import { maskAccount, money } from '../utils/format'
+import { maskAccount } from '../utils/format'
 import ErrorAlert from '../components/ErrorAlert'
 import TransactionTable from '../components/TransactionTable'
 
@@ -23,7 +23,6 @@ export default function Dashboard() {
   const [transactions, setTransactions] = useState([])
   const [loans, setLoans] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
-  const [hideBalance, setHideBalance] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [copiedMsg, setCopiedMsg] = useState('')
@@ -32,7 +31,6 @@ export default function Dashboard() {
     setLoading(true)
     setError('')
     try {
-      // Load account first (statement needs accountNumber), in parallel with loans & notifications
       const [accRes, loansRes, notifRes] = await Promise.allSettled([
         getMyAccount(),
         getMyLoans(),
@@ -61,9 +59,9 @@ export default function Dashboard() {
   }, [])
 
   useEffect(() => {
-  const id = setTimeout(() => { loadDashboard() }, 0)
-  return () => clearTimeout(id)
-}, [loadDashboard])
+    const id = setTimeout(() => { loadDashboard() }, 0)
+    return () => clearTimeout(id)
+  }, [loadDashboard])
 
   function copyText(value, label) {
     navigator.clipboard.writeText(String(value))
@@ -86,7 +84,6 @@ export default function Dashboard() {
 
   return (
     <Stack spacing={3}>
-      {/* Greeting */}
       <Box>
         <Typography variant="h5" sx={{ color: 'primary.main' }}>
           Welcome back, {account?.ownerName}
@@ -96,9 +93,8 @@ export default function Dashboard() {
         </Typography>
       </Box>
 
-      {/* Top Row: Executive Account Card + Quick Stats */}
+      {/* Top Row: Account Card + Quick Stats */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.5fr 1fr' }, gap: 3 }}>
-        {/* Account Card */}
         <Card
           sx={{
             background: 'linear-gradient(135deg, #0E1F38 0%, #1F3A5F 62%, #254E82 100%)',
@@ -107,23 +103,32 @@ export default function Dashboard() {
           }}
         >
           <CardContent sx={{ p: { xs: 3, sm: 3.5 } }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-              <Typography variant="overline" sx={{ color: '#E8C574', fontWeight: 700, letterSpacing: 1.2 }}>
-                {account?.accountType} ACCOUNT
-              </Typography>
-              <Tooltip title={hideBalance ? 'Show balance' : 'Hide balance'}>
-                <IconButton size="small" onClick={() => setHideBalance(!hideBalance)} sx={{ color: 'rgba(255,255,255,0.85)' }}>
-                  {hideBalance ? <Visibility /> : <VisibilityOff />}
-                </IconButton>
-              </Tooltip>
-            </Stack>
+            <Typography variant="overline" sx={{ color: '#E8C574', fontWeight: 700, letterSpacing: 1.2, display: 'block', mb: 2 }}>
+              {account?.accountType} ACCOUNT
+            </Typography>
 
             <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.72)' }}>
-              Available Balance
+              Available Balance (UPI PIN Protected)
             </Typography>
-            <Typography variant="h3" sx={{ fontWeight: 800, mt: 0.5, mb: 3, fontVariantNumeric: 'tabular-nums', fontSize: { xs: '1.9rem', sm: '2.4rem' } }}>
-              {hideBalance ? '₹ ••••••' : money(account?.balance)}
-            </Typography>
+            <Stack direction="row" alignItems="center" spacing={2} sx={{ mt: 1, mb: 3 }} flexWrap="wrap" useFlexGap>
+              <Typography variant="h4" sx={{ fontWeight: 800, letterSpacing: 2 }}>
+                ₹ ••••••
+              </Typography>
+              <Button
+                size="small"
+                variant="contained"
+                startIcon={<AccountBalanceWallet fontSize="small" />}
+                onClick={() => navigate('/balance')}
+                sx={{
+                  bgcolor: '#D4A843',
+                  color: '#0E1F38',
+                  fontWeight: 700,
+                  '&:hover': { bgcolor: '#E2BA5B' },
+                }}
+              >
+                Check Balance
+              </Button>
+            </Stack>
 
             <Divider sx={{ borderColor: 'rgba(255,255,255,0.16)', mb: 2 }} />
 

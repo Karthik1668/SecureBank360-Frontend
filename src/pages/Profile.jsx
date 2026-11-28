@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
   Alert, Box, Button, Card, CardContent, Chip, CircularProgress,
-  Divider, Stack, TextField, Typography,
+  Divider, Stack, Typography,
 } from '@mui/material'
 import { Lock, Pin, VerifiedUser } from '@mui/icons-material'
 import { useAuth } from '../context/AuthContext'
@@ -10,6 +10,7 @@ import { errorMessage } from '../api/axios'
 import { dateTime } from '../utils/format'
 import { validatePassword } from '../utils/validators'
 import ErrorAlert from '../components/ErrorAlert'
+import PasswordField from '../components/PasswordField'
 
 export default function Profile() {
   const { user } = useAuth()
@@ -17,7 +18,6 @@ export default function Profile() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
 
-  // Change login password state
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -25,7 +25,6 @@ export default function Profile() {
   const [pwdError, setPwdError] = useState('')
   const [pwdSuccess, setPwdSuccess] = useState('')
 
-  // Change/Set UPI PIN state
   const [pinPassword, setPinPassword] = useState('')
   const [newPin, setNewPin] = useState('')
   const [confirmPin, setConfirmPin] = useState('')
@@ -136,7 +135,6 @@ export default function Profile() {
 
       <ErrorAlert message={loadError} onRetry={loadProfile} />
 
-      {/* Account & Security Overview */}
       <Card>
         <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
           <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={1.5} sx={{ mb: 2 }}>
@@ -173,9 +171,7 @@ export default function Profile() {
         </CardContent>
       </Card>
 
-      {/* Security Forms Side-by-Side */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
-        {/* Change Login Password */}
         <Card>
           <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
@@ -186,24 +182,21 @@ export default function Profile() {
             <ErrorAlert message={pwdError} />
             <Box component="form" onSubmit={handlePasswordSubmit} noValidate>
               <Stack spacing={2}>
-                <TextField
+                <PasswordField
                   label="Current Password"
-                  type="password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   required
                 />
-                <TextField
+                <PasswordField
                   label="New Password"
-                  type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   helperText="8 to 72 chars with at least 1 letter and 1 digit"
                   required
                 />
-                <TextField
+                <PasswordField
                   label="Confirm New Password"
-                  type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
@@ -221,7 +214,6 @@ export default function Profile() {
           </CardContent>
         </Card>
 
-        {/* Set / Change 6-Digit UPI PIN */}
         <Card>
           <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
@@ -234,25 +226,22 @@ export default function Profile() {
             <ErrorAlert message={pinError} />
             <Box component="form" onSubmit={handlePinSubmit} noValidate>
               <Stack spacing={2}>
-                <TextField
+                <PasswordField
                   label="Current Login Password"
-                  type="password"
                   value={pinPassword}
                   onChange={(e) => setPinPassword(e.target.value)}
                   required
                 />
-                <TextField
+                <PasswordField
                   label="New 6-Digit UPI PIN"
-                  type="password"
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   inputProps={{ maxLength: 6, inputMode: 'numeric' }}
                   helperText="Numbers only (6 digits)"
                   required
                 />
-                <TextField
+                <PasswordField
                   label="Confirm 6-Digit UPI PIN"
-                  type="password"
                   value={confirmPin}
                   onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   inputProps={{ maxLength: 6, inputMode: 'numeric' }}
